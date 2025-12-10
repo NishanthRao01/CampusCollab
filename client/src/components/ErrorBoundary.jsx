@@ -1,3 +1,4 @@
+/* global process */
 import { Component } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -14,7 +15,6 @@ class ErrorBoundary extends Component {
   componentDidCatch(error, errorInfo) {
     // Log error to error reporting service in production
     if (process.env.NODE_ENV === 'development') {
-      // eslint-disable-next-line no-console
       console.error('Error caught by boundary:', error, errorInfo);
     }
   }

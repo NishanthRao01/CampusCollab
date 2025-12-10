@@ -52,7 +52,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await AuthAPI.logout();
-    } catch (error) {
+    } catch {
       // Even if logout fails, clear local state
     } finally {
       setUser(null);
