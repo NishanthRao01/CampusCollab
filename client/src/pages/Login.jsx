@@ -67,9 +67,16 @@ const Login = () => {
           Create account
         </Link>
       </p>
+      <p className="mt-2 text-center text-sm text-slate-500">
+        <Link to="/forgot-password" className="font-semibold text-brand">
+          Forgot password?
+        </Link>
+      </p>
     </section>
   );
 };
 
 export default Login;
+
+
 

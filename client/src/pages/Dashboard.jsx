@@ -3,19 +3,22 @@ import { Link } from 'react-router-dom';
 import { ProjectAPI } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 
 const Dashboard = () => {
   const { user } = useAuth();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchProjects = async () => {
+      setError('');
       try {
         const { data } = await ProjectAPI.myProjects();
         setProjects(data.data);
-      } catch (error) {
-        console.error(error);
+      } catch (err) {
+        setError(err.message || 'Failed to load your projects');
       } finally {
         setLoading(false);
       }
@@ -54,23 +57,30 @@ const Dashboard = () => {
       </div>
 
       <div className="space-y-4">
-            <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900">My projects</h2>
-        <span className="text-sm text-slate-500">{projects.length} active</span>
-      </div>
-      {loading ? (
-        <p className="text-sm text-slate-500">Loading projects...</p>
-      ) : projects.length ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {projects.map((project) => (
-            <ProjectCard key={project._id} project={project} />
-          ))}
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-slate-900">My projects</h2>
+          <span className="text-sm text-slate-500">{projects.length} active</span>
         </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center">
-          <p className="text-sm text-slate-500">No projects yet. Kickstart your first collaboration!</p>
-        </div>
-      )}
+        {error && (
+          <div className="rounded-2xl bg-rose-50 p-4 text-center">
+            <p className="text-sm text-rose-600">{error}</p>
+          </div>
+        )}
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <LoadingSpinner size="lg" />
+          </div>
+        ) : projects.length ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {projects.map((project) => (
+              <ProjectCard key={project._id} project={project} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center">
+            <p className="text-sm text-slate-500">No projects yet. Kickstart your first collaboration!</p>
+          </div>
+        )}
       </div>
     </section>
   );

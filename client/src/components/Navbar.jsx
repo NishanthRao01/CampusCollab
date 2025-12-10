@@ -17,30 +17,36 @@ const Navbar = () => {
 
   return (
     <header className="bg-white shadow-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-4 sm:flex-row">
         <Link to="/" className="text-lg font-semibold text-brand">
           CampusCollab
         </Link>
-        <nav className="flex items-center gap-4">
+        <nav className="flex items-center gap-3 sm:gap-4">
           <NavLink to="/explore" className={navLinkClasses}>
             Explore
           </NavLink>
           {user && (
-            <NavLink to="/dashboard" className={navLinkClasses}>
-              Dashboard
-            </NavLink>
+            <>
+              <NavLink to="/dashboard" className={navLinkClasses}>
+                Dashboard
+              </NavLink>
+              <NavLink to="/profile" className={navLinkClasses}>
+                Profile
+              </NavLink>
+            </>
           )}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {user ? (
             <>
-              <span className="hidden text-sm text-slate-600 sm:block">
+              <span className="hidden text-xs text-slate-600 sm:block sm:text-sm">
                 {user.name} • {user.university || 'Student'}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-600 hover:border-brand"
+                aria-label="Logout"
+                className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600 hover:border-brand sm:text-sm"
               >
                 Logout
               </button>
@@ -49,13 +55,13 @@ const Navbar = () => {
             <>
               <Link
                 to="/login"
-                className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-600 hover:border-brand"
+                className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600 hover:border-brand sm:text-sm"
               >
                 Login
               </Link>
               <Link
                 to="/register"
-                className="rounded-full bg-brand px-4 py-1 text-sm font-medium text-white hover:bg-brand-dark"
+                className="rounded-full bg-brand px-3 py-1 text-xs font-medium text-white hover:bg-brand-dark sm:px-4 sm:text-sm"
               >
                 Join
               </Link>

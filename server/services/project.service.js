@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import puppeteer from 'puppeteer';
 import Project from '../models/Project.js';
+import User from '../models/User.js';
 import { storageDriver } from '../config/cloud.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -16,14 +17,24 @@ export const createProject = async (payload) => {
   return project.populate('owner', 'name email university');
 };
 
-export const updateProject = async (projectId, userId, payload) => {
-  const project = await Project.findOneAndUpdate(
-    { _id: projectId, owner: userId },
-    payload,
-    { new: true },
-  );
+export const updateProject = async (projectId, userId, payload, newScreenshots = []) => {
+  const project = await Project.findOne({ _id: projectId, owner: userId });
   if (!project) throw new Error('Project not found or unauthorized');
-  return project;
+  
+  // Merge new screenshots with existing ones if provided
+  if (newScreenshots.length > 0) {
+    project.screenshots = [...(project.screenshots || []), ...newScreenshots];
+  }
+  
+  // Update other fields
+  Object.keys(payload).forEach((key) => {
+    if (key !== 'screenshots' && payload[key] !== undefined) {
+      project[key] = payload[key];
+    }
+  });
+  
+  await project.save();
+  return project.populate('owner collaborators', 'name email university');
 };
 
 export const deleteProject = async (projectId, userId) => {
@@ -95,19 +106,39 @@ export const getProjectById = async (id) => {
 export const addCollaborator = async (projectId, ownerId, collaboratorId) => {
   const project = await Project.findOne({ _id: projectId, owner: ownerId });
   if (!project) throw new Error('Project not found or unauthorized');
-  if (!project.collaborators.includes(collaboratorId)) {
-    project.collaborators.push(collaboratorId);
-    await project.save();
+  
+  // Prevent adding owner as collaborator
+  if (String(ownerId) === String(collaboratorId)) {
+    throw new Error('Cannot add project owner as collaborator');
   }
-  return project;
+  
+  // Check if user exists
+  const user = await User.findById(collaboratorId);
+  if (!user) throw new Error('User not found');
+  
+  // Check if already a collaborator
+  const collaboratorIds = project.collaborators.map((c) => String(c));
+  if (collaboratorIds.includes(String(collaboratorId))) {
+    throw new Error('User is already a collaborator');
+  }
+  
+  project.collaborators.push(collaboratorId);
+  await project.save();
+  return project.populate('owner collaborators', 'name email university');
 };
 
 export const removeCollaborator = async (projectId, ownerId, collaboratorId) => {
   const project = await Project.findOne({ _id: projectId, owner: ownerId });
   if (!project) throw new Error('Project not found or unauthorized');
-  project.collaborators = project.collaborators.filter((id) => id.toString() !== collaboratorId);
+  
+  // Prevent removing owner
+  if (String(ownerId) === String(collaboratorId)) {
+    throw new Error('Cannot remove project owner');
+  }
+  
+  project.collaborators = project.collaborators.filter((id) => String(id) !== String(collaboratorId));
   await project.save();
-  return project;
+  return project.populate('owner collaborators', 'name email university');
 };
 
 export const uploadScreenshots = async (files = []) => {

@@ -26,7 +26,11 @@ const InviteModal = ({ projectId, onClose }) => {
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold">Invite collaborator</h3>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-800">
+          <button
+            onClick={onClose}
+            aria-label="Close modal"
+            className="text-slate-500 hover:text-slate-800"
+          >
             ✕
           </button>
         </div>

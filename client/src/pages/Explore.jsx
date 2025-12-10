@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ProjectCard from '../components/ProjectCard.jsx';
 import { ProjectAPI } from '../api/endpoints.js';
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 
 const defaultFilters = {
   q: '',
@@ -14,12 +15,16 @@ const Explore = () => {
   const [filters, setFilters] = useState(defaultFilters);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const fetchProjects = async (params = {}) => {
     setLoading(true);
+    setError('');
     try {
       const { data } = await ProjectAPI.list(params);
       setProjects(data.data);
+    } catch (err) {
+      setError(err.message || 'Failed to load projects');
     } finally {
       setLoading(false);
     }
@@ -122,17 +127,29 @@ const Explore = () => {
         </form>
       </div>
 
-      {loading ? (
-        <p className="text-sm text-slate-500">Loading projects...</p>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {projects.map((project) => (
-            <ProjectCard key={project._id} project={project} />
-          ))}
+      {error && (
+        <div className="rounded-3xl bg-rose-50 p-6 text-center">
+          <p className="text-sm text-rose-600">{error}</p>
         </div>
       )}
-      {!projects.length && !loading && (
-        <p className="text-sm text-slate-500">No projects found. Try another search.</p>
+      {loading ? (
+        <div className="flex items-center justify-center py-12">
+          <LoadingSpinner size="lg" />
+        </div>
+      ) : (
+        <>
+          {projects.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {projects.map((project) => (
+                <ProjectCard key={project._id} project={project} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
+              <p className="text-sm text-slate-500">No projects found. Try adjusting your search filters.</p>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

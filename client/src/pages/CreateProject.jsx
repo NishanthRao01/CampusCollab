@@ -23,6 +23,17 @@ const CreateProject = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    
+    // Client-side validation
+    if (!form.title || form.title.trim().length < 3) {
+      setStatus({ type: 'error', message: 'Title must be at least 3 characters long' });
+      return;
+    }
+    if (!form.summary || form.summary.trim().length < 10) {
+      setStatus({ type: 'error', message: 'Summary must be at least 10 characters long' });
+      return;
+    }
+    
     setSubmitting(true);
     setStatus({ type: '', message: '' });
     try {
@@ -68,9 +79,13 @@ const CreateProject = () => {
               value={form.title}
               onChange={handleChange}
               required
+              minLength={3}
+              maxLength={100}
+              aria-describedby="title-help"
               className="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-brand focus:outline-none"
               placeholder="Campus-wide designathon"
             />
+            <p id="title-help" className="mt-1 text-xs text-slate-400">3-100 characters</p>
           </div>
           <div>
             <label className="text-sm font-medium text-slate-600" htmlFor="summary">
@@ -83,9 +98,13 @@ const CreateProject = () => {
               value={form.summary}
               onChange={handleChange}
               required
+              minLength={10}
+              maxLength={500}
+              aria-describedby="summary-help"
               className="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-brand focus:outline-none"
               placeholder="What are you building?"
             />
+            <p id="summary-help" className="mt-1 text-xs text-slate-400">10-500 characters</p>
           </div>
           <div>
             <label className="text-sm font-medium text-slate-600" htmlFor="visibility">

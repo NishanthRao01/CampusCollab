@@ -33,10 +33,17 @@ export const acceptInvite = async ({ token, userId }) => {
   const user = await User.findById(userId);
   if (!user) throw new Error('User not found');
 
+  // Verify email matches invite
+  if (user.email.toLowerCase() !== invite.email.toLowerCase()) {
+    throw new Error('This invite was sent to a different email address');
+  }
+
   const project = await Project.findById(invite.project);
   if (!project) throw new Error('Project not found');
 
-  if (!project.collaborators.includes(userId)) {
+  // Check if already a collaborator
+  const collaboratorIds = project.collaborators.map((c) => String(c));
+  if (!collaboratorIds.includes(String(userId))) {
     project.collaborators.push(userId);
     await project.save();
   }

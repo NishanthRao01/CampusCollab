@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { body } from 'express-validator';
+import { body, param } from 'express-validator';
+import mongoose from 'mongoose';
 import {
   createProjectController,
   updateProjectController,
@@ -32,17 +33,54 @@ router.post(
 router.put(
   '/:id',
   authenticate,
-  validate([body('title').optional().isString(), body('summary').optional().isString()]),
+  upload.array('screenshots', 4),
+  validate([
+    body('title').optional().isString(),
+    body('summary').optional().isString(),
+    body('tags').optional().custom((value) => {
+      if (typeof value === 'string' || Array.isArray(value)) return true;
+      throw new Error('Tags must be a string or array');
+    }),
+    body('techStack').optional().custom((value) => {
+      if (typeof value === 'string' || Array.isArray(value)) return true;
+      throw new Error('Tech stack must be a string or array');
+    }),
+  ]),
   updateProjectController,
 );
 
 router.delete('/:id', authenticate, deleteProjectController);
 
-router.post('/:id/collaborators', authenticate, validate([body('userId').notEmpty()]), addCollaboratorController);
+router.post(
+  '/:id/collaborators',
+  authenticate,
+  validate([
+    body('userId')
+      .notEmpty()
+      .withMessage('User ID is required')
+      .custom((value) => {
+        if (!mongoose.Types.ObjectId.isValid(value)) {
+          throw new Error('Invalid user ID format');
+        }
+        return true;
+      }),
+  ]),
+  addCollaboratorController,
+);
 router.delete(
   '/:id/collaborators',
   authenticate,
-  validate([body('userId').notEmpty()]),
+  validate([
+    body('userId')
+      .notEmpty()
+      .withMessage('User ID is required')
+      .custom((value) => {
+        if (!mongoose.Types.ObjectId.isValid(value)) {
+          throw new Error('Invalid user ID format');
+        }
+        return true;
+      }),
+  ]),
   removeCollaboratorController,
 );
 

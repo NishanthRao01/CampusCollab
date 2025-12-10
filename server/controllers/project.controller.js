@@ -46,12 +46,13 @@ export const updateProjectController = async (req, res, next) => {
   try {
     const tags = parseArray(req.body.tags);
     const techStack = parseArray(req.body.techStack);
+    const newScreenshots = req.files && req.files.length > 0 ? await uploadScreenshots(req.files) : [];
     const updates = {
       ...req.body,
       ...(tags.length ? { tags } : {}),
       ...(techStack.length ? { techStack } : {}),
     };
-    const project = await updateProject(req.params.id, req.user.id, updates);
+    const project = await updateProject(req.params.id, req.user.id, updates, newScreenshots);
     return successResponse(res, { data: { project }, message: 'Project updated' });
   } catch (error) {
     next(error);

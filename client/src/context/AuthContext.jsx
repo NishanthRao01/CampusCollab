@@ -30,18 +30,33 @@ export const AuthProvider = ({ children }) => {
   }, [refreshProfile]);
 
   const login = async (payload) => {
-    const { data } = await AuthAPI.login(payload);
-    setUser(data.data.user);
+    try {
+      const { data } = await AuthAPI.login(payload);
+      setUser(data.data.user);
+    } catch (error) {
+      setUser(null);
+      throw error;
+    }
   };
 
   const registerUser = async (payload) => {
-    const { data } = await AuthAPI.register(payload);
-    setUser(data.data.user);
+    try {
+      const { data } = await AuthAPI.register(payload);
+      setUser(data.data.user);
+    } catch (error) {
+      setUser(null);
+      throw error;
+    }
   };
 
   const logout = async () => {
-    await AuthAPI.logout();
-    setUser(null);
+    try {
+      await AuthAPI.logout();
+    } catch (error) {
+      // Even if logout fails, clear local state
+    } finally {
+      setUser(null);
+    }
   };
 
   const value = {

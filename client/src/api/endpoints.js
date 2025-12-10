@@ -9,6 +9,8 @@ export const AuthAPI = {
   refresh: () => api.post('/auth/refresh'),
   forgotPassword: (payload) => api.post('/auth/forgot-password', payload),
   resetPassword: (payload) => api.post('/auth/reset-password', payload),
+  verifyEmail: (payload) => api.post('/auth/verify-email', payload),
+  resendVerification: (payload) => api.post('/auth/resend-verification', payload),
 };
 
 export const ProjectAPI = {
@@ -18,7 +20,10 @@ export const ProjectAPI = {
     api.post('/projects', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }),
-  update: (id, payload) => api.put(`/projects/${id}`, payload),
+  update: (id, formData) =>
+    api.put(`/projects/${id}`, formData, {
+      headers: formData instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {},
+    }),
   remove: (id) => api.delete(`/projects/${id}`),
   get: (id) => api.get(`/projects/${id}`),
   exportPdf: (id) => api.post(`/projects/${id}/pdf`),
